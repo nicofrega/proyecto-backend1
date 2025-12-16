@@ -1,30 +1,37 @@
 const socket = io();
 
-const form = document.getElementById("productForm");
 const list = document.getElementById("productsList");
+const form = document.getElementById("productForm");
 
 socket.on("products", products => {
     list.innerHTML = "";
-
     products.forEach(p => {
-        const li = document.createElement("li");
-        li.innerHTML = `
-    ${p.title} - $${p.price}
-    <button data-id="${p.id}">Eliminar</button>
+        list.innerHTML += `
+    <li>
+        ${p.title} - $${p.price}
+        <button onclick="deleteProduct(${p.id})">Eliminar</button>
+    </li>
     `;
-        list.appendChild(li);
     });
 });
 
 form.addEventListener("submit", e => {
     e.preventDefault();
-    const product = Object.fromEntries(new FormData(form));
+
+    const product = {
+        title: document.getElementById("title").value,
+        price: document.getElementById("price").value,
+        description: "",
+        code: "",
+        stock: 1,
+        category: "",
+        thumbnails: []
+    };
+
     socket.emit("addProduct", product);
     form.reset();
 });
 
-list.addEventListener("click", e => {
-    if (e.target.tagName === "BUTTON") {
-        socket.emit("deleteProduct", e.target.dataset.id);
-    }
-});
+function deleteProduct(id) {
+    socket.emit("deleteProduct", id);
+}

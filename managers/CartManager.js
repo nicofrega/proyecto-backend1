@@ -1,60 +1,59 @@
-import fs from "fs";
+const fs = require("fs");
+const path = "./data/carts.json";
 
-export default class CartManager {
-    constructor(path) {
-        this.path = path;
+class CartManager {
+    constructor() {
+        this.carts = this.loadCarts();
     }
 
-    async getCarts() {
-        if (!fs.existsSync(this.path)) {
-            await fs.promises.writeFile(this.path, JSON.stringify([]));
+    loadCarts() {
+        try {
+            const data = fs.readFileSync(path, "utf-8");
+            return JSON.parse(data);
+        } catch {
+            return [];
         }
-        const data = await fs.promises.readFile(this.path, "utf-8");
-        return JSON.parse(data);
     }
 
-    async createCart() {
-        const carts = await this.getCarts();
+    saveCarts() {
+        fs.writeFileSync(path, JSON.stringify(this.carts, null, 2));
+    }
 
+    createCart() {
         const newCart = {
-            id: Date.now().toString(),
+            id: this.carts.length + 1,
             products: []
         };
 
-        carts.push(newCart);
-
-        await fs.promises.writeFile(
-            this.path,
-            JSON.stringify(carts, null, 2)
-        );
-
+        this.carts.push(newCart);
+        this.saveCarts();
         return newCart;
     }
 
-    async getCartById(id) {
-        const carts = await this.getCarts();
-        return carts.find(c => c.id === id);
+    getCartById(cid) {
+        return this.carts.find(c => c.id === Number(cid));
     }
 
-    async addProductToCart(cid, pid) {
-        const carts = await this.getCarts();
-        const cart = carts.find(c => c.id === cid);
-
+    addProductToCart(cid, pid) {
+        const cart = this.getCartById(cid);
         if (!cart) return null;
 
-        const product = cart.products.find(p => p.product === pid);
-
-        if (product) {
-            product.quantity++;
-        } else {
-            cart.products.push({ product: pid, quantity: 1 });
-        }
-
-        await fs.promises.writeFile(
-            this.path,
-            JSON.stringify(carts, null, 2)
+        const productIndex = cart.products.findIndex(
+            p => p.product === Number(pid)
         );
 
+        if (productIndex !== -1) {
+            cart.products[productIndex].quantity += 1;
+        } else {
+            cart.products.push({
+                product: Number(pid),
+                quantity: 1
+            });
+        }
+
+        this.saveCarts();
         return cart;
     }
 }
+
+module.exports = CartManager;

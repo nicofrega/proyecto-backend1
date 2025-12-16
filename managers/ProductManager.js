@@ -1,72 +1,65 @@
-import fs from "fs";
+const fs = require("fs");
+const path = "./data/products.json";
 
-export default class ProductManager {
-    constructor(path) {
-        this.path = path;
+class ProductManager {
+    constructor() {
+        this.products = this.loadProducts();
     }
 
-    async getProducts() {
-        if (!fs.existsSync(this.path)) {
-            await fs.promises.writeFile(this.path, JSON.stringify([]));
+    loadProducts() {
+        try {
+            return JSON.parse(fs.readFileSync(path, "utf-8"));
+        } catch {
+            return [];
         }
-        const data = await fs.promises.readFile(this.path, "utf-8");
-        return JSON.parse(data);
     }
 
-    async getProductById(id) {
-        const products = await this.getProducts();
-        return products.find(p => p.id === id);
+    saveProducts() {
+        fs.writeFileSync(path, JSON.stringify(this.products, null, 2));
     }
 
-    async addProduct(product) {
-        const products = await this.getProducts();
+    getAll() {
+        return this.products;
+    }
 
+    getById(id) {
+        return this.products.find(p => p.id === Number(id));
+    }
+
+    add(product) {
         const newProduct = {
-            id: Date.now().toString(),
+            id: this.products.length + 1,
             status: true,
-            thumbnails: [],
             ...product
         };
 
-        products.push(newProduct);
-
-        await fs.promises.writeFile(
-            this.path,
-            JSON.stringify(products, null, 2)
-        );
-
+        this.products.push(newProduct);
+        this.saveProducts();
         return newProduct;
     }
 
-    async updateProduct(id, fields) {
-        const products = await this.getProducts();
-        const index = products.findIndex(p => p.id === id);
-
+    update(id, data) {
+        const index = this.products.findIndex(p => p.id === Number(id));
         if (index === -1) return null;
 
-        products[index] = {
-            ...products[index],
-            ...fields,
-            id: products[index].id
+        this.products[index] = {
+            ...this.products[index],
+            ...data,
+            id: this.products[index].id
         };
 
-        await fs.promises.writeFile(
-            this.path,
-            JSON.stringify(products, null, 2)
-        );
-
-        return products[index];
+        this.saveProducts();
+        return this.products[index];
     }
 
-    async deleteProduct(id) {
-        const products = await this.getProducts();
-        const filtered = products.filter(p => p.id !== id);
+    delete(id) {
+        const index = this.products.findIndex(p => p.id === Number(id));
+        if (index === -1) return null;
 
-        await fs.promises.writeFile(
-            this.path,
-            JSON.stringify(filtered, null, 2)
-        );
-
-        return true;
+        const deleted = this.products.splice(index, 1);
+        this.saveProducts();
+        return deleted[0];
     }
 }
+
+module.exports = ProductManager;

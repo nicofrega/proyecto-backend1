@@ -1,12 +1,12 @@
 <h1>Productos en tiempo real</h1>
 
 <form id="productForm">
-    <input name="title" placeholder="Título" required />
-    <input name="price" type="number" placeholder="Precio" required />
-    <button type="submit">Agregar</button>
+    <input placeholder="Título" id="title" />
+    <input placeholder="Precio" id="price" />
+    <button>Agregar</button>
 </form>
 
 <ul id="productsList"></ul>
 
 <script src="/socket.io/socket.io.js"></script>
-<script src="/js/realTime.js"></script>
+<script src="/js/realtime.js"></script>

@@ -1,42 +1,49 @@
-import { Router } from "express";
-import ProductManager from "../managers/ProductManager.js";
+const express = require('express');
+const router = express.Router();
+const ProductManager = require('../managers/ProductManager');
+const productManager = new ProductManager();
 
-const router = Router();
-const manager = new ProductManager("./src/data/products.json");
 
-router.get("/", async (req, res) => {
-    const products = await manager.getProducts();
+router.get('/', (req, res) => {
+    const products = productManager.getAll();
     res.json(products);
 });
 
-router.get("/:pid", async (req, res) => {
-    const product = await manager.getProductById(req.params.pid);
 
-    if (!product) {
-        return res.status(404).json({ error: "Producto no encontrado" });
+router.get('/:pid', (req, res) => {
+    const product = productManager.getById(req.params.pid);
+    if (product) {
+        res.json(product);
+    } else {
+        res.status(404).json({ error: 'Producto no encontrado' });
     }
-
-    res.json(product);
 });
 
-router.post("/", async (req, res) => {
-    const product = await manager.addProduct(req.body);
-    res.status(201).json(product);
+
+router.post('/', (req, res) => {
+    const product = req.body;
+    const newProduct = productManager.add(product);
+    res.status(201).json(newProduct);
 });
 
-router.put("/:pid", async (req, res) => {
-    const product = await manager.updateProduct(req.params.pid, req.body);
 
-    if (!product) {
-        return res.status(404).json({ error: "Producto no encontrado" });
+router.put('/:pid', (req, res) => {
+    const updatedProduct = productManager.update(req.params.pid, req.body);
+    if (updatedProduct) {
+        res.json(updatedProduct);
+    } else {
+        res.status(404).json({ error: 'Producto no encontrado' });
     }
-
-    res.json(product);
 });
 
-router.delete("/:pid", async (req, res) => {
-    await manager.deleteProduct(req.params.pid);
-    res.json({ message: "Producto eliminado" });
+
+router.delete('/:pid', (req, res) => {
+    const deletedProduct = productManager.delete(req.params.pid);
+    if (deletedProduct) {
+        res.json(deletedProduct);
+    } else {
+        res.status(404).json({ error: 'Producto no encontrado' });
+    }
 });
 
-export default router;
+module.exports = router;
