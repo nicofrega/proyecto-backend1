@@ -14,6 +14,10 @@ const io = new Server(server);
 
 const productManager = new ProductManager();
 
+import viewsRouter from '../routes/views.router.js';
+
+app.use('/', viewsRouter);
+
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
