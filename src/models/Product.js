@@ -1,17 +1,16 @@
-const mongoose = require("mongoose");
-const mongoosePaginate = require("mongoose-paginate-v2");
+import mongoose from 'mongoose';
 
 const productSchema = new mongoose.Schema({
     title: String,
     description: String,
     code: String,
     price: Number,
-    status: { type: Boolean, default: true },
+    status: Boolean,
     stock: Number,
     category: String,
     thumbnails: [String]
 });
 
-productSchema.plugin(mongoosePaginate);
+const Product = mongoose.model('Product', productSchema);
 
-module.exports = mongoose.model("Product", productSchema);
+export default Product;

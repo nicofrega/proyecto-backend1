@@ -1,36 +1,31 @@
-const express = require('express');
-const router = express.Router();
-const ProductManager = require('../managers/ProductManager');
-const productManager = new ProductManager();
+import { Router } from 'express';
+import Product from '../src/models/Product.js';
 
+const router = Router();
 
-router.get("/", async (req, res) => {
-    const {
-        limit = 10,
-        page = 1,
-        sort,
-        query
-    } = req.query;
+router.get('/', async (req, res) => {
+    const { limit = 10, page = 1, sort, query } = req.query;
 
-    const filters = {};
+    const filter = {};
     if (query) {
-        filters.$or = [
-            { category: query },
-            { status: query === "true" }
-        ];
+        if (query === 'true' || query === 'false') {
+            filter.status = query === 'true';
+        } else {
+            filter.category = query;
+        }
     }
 
     const options = {
-        page,
         limit,
-        sort: sort ? { price: sort === "asc" ? 1 : -1 } : undefined,
-        lean: true
+        page,
+        lean: true,
+        sort: sort ? { price: sort === 'asc' ? 1 : -1 } : undefined
     };
 
-    const result = await productDAO.getProducts(filters, options);
+    const result = await Product.paginate(filter, options);
 
     res.json({
-        status: "success",
+        status: 'success',
         payload: result.docs,
         totalPages: result.totalPages,
         prevPage: result.prevPage,
@@ -38,51 +33,30 @@ router.get("/", async (req, res) => {
         page: result.page,
         hasPrevPage: result.hasPrevPage,
         hasNextPage: result.hasNextPage,
-        prevLink: result.hasPrevPage
-            ? `/api/products?page=${result.prevPage}`
-            : null,
-        nextLink: result.hasNextPage
-            ? `/api/products?page=${result.nextPage}`
-            : null
+        prevLink: result.hasPrevPage ? `/api/products?page=${result.prevPage}` : null,
+        nextLink: result.hasNextPage ? `/api/products?page=${result.nextPage}` : null
     });
 });
 
-
-
-router.get('/:pid', (req, res) => {
-    const product = productManager.getById(req.params.pid);
-    if (product) {
-        res.json(product);
-    } else {
-        res.status(404).json({ error: 'Producto no encontrado' });
-    }
+router.get('/:pid', async (req, res) => {
+    const product = await Product.findById(req.params.pid);
+    if (!product) return res.status(404).json({ error: 'Producto no encontrado' });
+    res.json(product);
 });
 
-
-router.post('/', (req, res) => {
-    const product = req.body;
-    const newProduct = productManager.add(product);
-    res.status(201).json(newProduct);
+router.post('/', async (req, res) => {
+    const product = await Product.create(req.body);
+    res.status(201).json(product);
 });
 
-
-router.put('/:pid', (req, res) => {
-    const updatedProduct = productManager.update(req.params.pid, req.body);
-    if (updatedProduct) {
-        res.json(updatedProduct);
-    } else {
-        res.status(404).json({ error: 'Producto no encontrado' });
-    }
+router.put('/:pid', async (req, res) => {
+    const product = await Product.findByIdAndUpdate(req.params.pid, req.body, { new: true });
+    res.json(product);
 });
 
-
-router.delete('/:pid', (req, res) => {
-    const deletedProduct = productManager.delete(req.params.pid);
-    if (deletedProduct) {
-        res.json(deletedProduct);
-    } else {
-        res.status(404).json({ error: 'Producto no encontrado' });
-    }
+router.delete('/:pid', async (req, res) => {
+    await Product.findByIdAndDelete(req.params.pid);
+    res.json({ status: 'success' });
 });
 
-module.exports = router;
+export default router;

@@ -1,6 +1,7 @@
 {
   "name": "backend-1",
   "version": "1.0.0",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "start": "node src/index.js",
@@ -21,7 +22,8 @@
   "dependencies": {
     "express": "^5.2.1",
     "express-handlebars": "^8.0.3",
-    "mongoose": "^9.1.4",
+    "mongodb": "^6.21.0",
+    "mongoose": "^8.23.0",
     "mongoose-paginate-v2": "^1.9.1",
     "socket.io": "^4.8.1"
   }
