@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import Product from '../src/models/Product.js';
+import Product from '../models/Product.js';
 
 const router = Router();
 
@@ -16,11 +16,11 @@ router.get('/', async (req, res) => {
     }
 
     const options = {
-        limit,
-        page,
-        lean: true,
-        sort: sort ? { price: sort === 'asc' ? 1 : -1 } : undefined
-    };
+    limit: Number(limit),
+    page: Number(page),
+    lean: true,
+    sort: sort ? { price: sort === 'asc' ? 1 : -1 } : undefined
+};
 
     const result = await Product.paginate(filter, options);
 

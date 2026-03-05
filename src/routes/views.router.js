@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import Product from '../src/models/Product.js';
-import Cart from '../src/models/Cart.js';
+import Product from '../models/Product.js';
+import Cart from '../models/Cart.js';
 
 const router = Router();
 
@@ -27,14 +27,19 @@ router.get('/products', async (req, res) => {
 
 router.get('/products/:pid', async (req, res) => {
     const product = await Product.findById(req.params.pid).lean();
+    if (!product) {
+        return res.status(404).send('Producto no encontrado');
+    }
+
     res.render('productDetail', { product });
 });
 
 
 router.get('/carts/:cid', async (req, res) => {
-    const cart = await Cart.findById(req.params.cid)
-        .populate('products.product')
-        .lean();
+    const cart = await Cart.findById(req.params.cid).populate('products.product').lean();
+    if (!cart) {
+        return res.status(404).send('Carrito no encontrado');
+    }
 
     res.render('cart', { cart });
 });

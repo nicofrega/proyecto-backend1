@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 const productSchema = new mongoose.Schema({
     title: String,
@@ -11,6 +12,8 @@ const productSchema = new mongoose.Schema({
     thumbnails: [String]
 });
 
-const Product = mongoose.model('Product', productSchema);
+productSchema.plugin(mongoosePaginate);
+
+const Product = mongoose.model("Product", productSchema);
 
 export default Product;
